@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini E-Learning Platform</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f6fa;
+      color: #333;
+    }
+
+    header {
+      background: #2c3e50;
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 900px;
+      margin: 2rem auto;
+    }
+
+    .course-list, .lesson-list {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .card {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1rem;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s;
+    }
+
+    .btn:hover {
+      background: #2980b9;
+    }
+
+    .progress-bar {
+      background: #eee;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 0.5rem 0 1rem;
+      height: 16px;
+    }
+
+    .progress {
+      background: #27ae60;
+      height: 100%;
+      width: 0%;
+      transition: width 0.3s;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mini E-Learning Platform</h1>
+  </header>
+
+  <div class="container">
+    <!-- Home Page -->
+    <div id="homePage">
+      <h2>Available Courses</h2>
+      <div id="courseList" class="course-list"></div>
+    </div>
+
+    <!-- Course Detail Page -->
+    <div id="coursePage" class="hidden">
+      <button class="btn" onclick="goHome()">← Back to Courses</button>
+      <h2 id="courseTitle"></h2>
+      <p id="courseDescription"></p>
+
+      <div class="progress-bar">
+        <div id="progressBar" class="progress"></div>
+      </div>
+      <p id="progressText">Progress: 0%</p>
+
+      <h3>Lessons</h3>
+      <div id="lessonList" class="lesson-list"></div>
+
+      <button id="completeBtn" class="btn">Mark as Completed</button>
+    </div>
+  </div>
+
+  <script>
+    // Sample Data
+    const courses = [
+      {
+        id: 1,
+        title: "HTML Basics",
+        description: "Learn the structure of web pages using HTML.",
+        lessons: ["Introduction", "Tags & Elements", "Forms & Inputs", "Semantic HTML"],
+        completed: false,
+        progress: 0
+      },
+      {
+        id: 2,
+        title: "CSS Fundamentals",
+        description: "Style your web pages with CSS.",
+        lessons: ["Selectors", "Box Model", "Flexbox & Grid", "Responsive Design"],
+        completed: false,
+        progress: 0
+      },
+      {
+        id: 3,
+        title: "JavaScript Essentials",
+        description: "Make your web pages interactive using JavaScript.",
+        lessons: ["Variables & Data Types", "Functions", "DOM Manipulation", "Events"],
+        completed: false,
+        progress: 0
+      }
+    ];
+
+    const homePage = document.getElementById("homePage");
+    const coursePage = document.getElementById("coursePage");
+    const courseList = document.getElementById("courseList");
+    const courseTitle = document.getElementById("courseTitle");
+    const courseDescription = document.getElementById("courseDescription");
+    const lessonList = document.getElementById("lessonList");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const completeBtn = document.getElementById("completeBtn");
+
+    let currentCourse = null;
+
+    function renderCourses() {
+      courseList.innerHTML = "";
+      courses.forEach(course => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${course.title}</h3>
+          <p>${course.description}</p>
+          <button class="btn" onclick="viewCourse(${course.id})">View Details</button>
+        `;
+        courseList.appendChild(card);
+      });
+    }
+
+    function viewCourse(id) {
+      currentCourse = courses.find(c => c.id === id);
+      courseTitle.textContent = currentCourse.title;
+      courseDescription.textContent = currentCourse.description;
+      updateProgress();
+
+      lessonList.innerHTML = "";
+      currentCourse.lessons.forEach((lesson, index) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <p>${lesson}</p>
+          <button class="btn" onclick="markLesson(${index})">
+            Mark Lesson Complete
+          </button>
+        `;
+        lessonList.appendChild(card);
+      });
+
+      homePage.classList.add("hidden");
+      coursePage.classList.remove("hidden");
+    }
+
+    function updateProgress() {
+      progressBar.style.width = currentCourse.progress + "%";
+      progressText.textContent = `Progress: ${currentCourse.progress}%`;
+      if (currentCourse.completed) {
+        completeBtn.textContent = "Completed ✅";
+        completeBtn.disabled = true;
+      }
+    }
+
+    function markLesson(index) {
+      // Increment progress only if not already complete
+      const lessonsCount = currentCourse.lessons.length;
+      let increment = 100 / lessonsCount;
+      if (currentCourse.progress < 100) {
+        currentCourse.progress += increment;
+        if (currentCourse.progress >= 100) {
+          currentCourse.progress = 100;
+          currentCourse.completed = true;
+        }
+      }
+      updateProgress();
+    }
+
+    completeBtn.addEventListener("click", () => {
+      currentCourse.progress = 100;
+      currentCourse.completed = true;
+      updateProgress();
+    });
+
+    function goHome() {
+      homePage.classList.remove("hidden");
+      coursePage.classList.add("hidden");
+      renderCourses();
+    }
+
+    // Initial Render
+    renderCourses();
+  </script>
+</body>
+</html>
